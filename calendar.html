@@ -518,7 +518,10 @@
       try {
 
         const locationsResponse =
-          await fetch("/api/GetLocations");
+          await fetch("/api/GetLocations", {
+            headers: { "X-Calendar-Pass": currentUser.calendarPass || "" },
+            cache: "no-store"
+          });
 
         const locationsData =
           await locationsResponse.json();
@@ -575,6 +578,7 @@
               date: item.dateTimeToSchedule,
               start: item.startTime,
               end: item.endTime,
+              bookedBy: item.bookedBy,
               status: item.availableOrBooked
             }))
             .filter(item =>
@@ -637,7 +641,7 @@
             let mainBadge =
               isAvailable
                 ? `<span class="badge available">Available</span>`
-                : `<span class="badge booked">Booked</span>`;
+                : `<span class="badge booked">${String(item.bookedBy || "Booked").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</span>`;
 
             let personalBadge = "";
             let hintText = "";
